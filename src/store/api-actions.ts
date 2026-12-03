@@ -89,3 +89,19 @@ export const logoutAction = createAsyncThunk<void, undefined, ThunkConfig>(
     }
   },
 );
+
+export const fetchFavoritesAction = createAsyncThunk<OfferPreview[], undefined, ThunkConfig>(
+  'favorites/fetch',
+  async (_arg, {extra: api}) => {
+    const {data} = await api.get<OfferPreview[]>(APIRoute.Favorite);
+    return data;
+  },
+);
+
+export const changeFavoriteStatusAction = createAsyncThunk<OfferPreview, {offerId: Offer['id']; isFavorite: boolean}, ThunkConfig>(
+  'favorites/changeStatus',
+  async ({offerId, isFavorite}, {extra: api}) => {
+    const {data} = await api.post<OfferPreview>(`${APIRoute.Favorite}/${offerId}/${Number(isFavorite)}`);
+    return data;
+  },
+);

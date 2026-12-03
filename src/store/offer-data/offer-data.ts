@@ -3,6 +3,7 @@ import {NameSpace} from '../../const';
 import {Offer, OfferPreview} from '../../types/offer';
 import {Review} from '../../types/review';
 import {
+  changeFavoriteStatusAction,
   fetchNearbyOffersAction,
   fetchOfferAction,
   fetchReviewsAction,
@@ -58,6 +59,19 @@ export const offerData = createSlice({
       })
       .addCase(postReviewAction.fulfilled, (state, action) => {
         state.reviews.push(action.payload);
+      })
+      .addCase(changeFavoriteStatusAction.fulfilled, (state, action) => {
+        const {id, isFavorite} = action.payload;
+
+        if (state.offer?.id === id) {
+          state.offer.isFavorite = isFavorite;
+        }
+
+        const nearbyOffer = state.nearbyOffers.find((offer) => offer.id === id);
+
+        if (nearbyOffer) {
+          nearbyOffer.isFavorite = isFavorite;
+        }
       });
   },
 });

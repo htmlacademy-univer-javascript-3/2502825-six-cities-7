@@ -4,6 +4,7 @@ import {AppRoute, CITIES, CityName, SortType} from '../../const';
 import OffersList from '../../components/offers-list/offers-list';
 import Map from '../../components/map/map';
 import CitiesList from '../../components/cities-list/cities-list';
+import MainEmpty from '../../components/main-empty/main-empty';
 import SortOptions from '../../components/sort-options/sort-options';
 import HeaderNav from '../../components/header-nav/header-nav';
 import {useAppDispatch, useAppSelector} from '../../hooks';
@@ -26,6 +27,7 @@ function MainPage(): JSX.Element {
     [dispatch]
   );
   const city = CITIES.find(({name}) => name === activeCity) ?? CITIES[0];
+  const isEmpty = offers.length === 0;
 
   return (
     <div className="page page--gray page--main">
@@ -42,7 +44,7 @@ function MainPage(): JSX.Element {
         </div>
       </header>
 
-      <main className="page__main page__main--index">
+      <main className={`page__main page__main--index${isEmpty ? ' page__main--index-empty' : ''}`}>
         <h1 className="visually-hidden">Cities</h1>
         <div className="tabs">
           <section className="locations container">
@@ -50,17 +52,21 @@ function MainPage(): JSX.Element {
           </section>
         </div>
         <div className="cities">
-          <div className="cities__places-container container">
-            <section className="cities__places places">
-              <h2 className="visually-hidden">Places</h2>
-              <b className="places__found">{offers.length} places to stay in {city.name}</b>
-              <SortOptions activeSort={activeSort} onSortChange={setActiveSort} />
-              <OffersList offers={sortedOffers} onActiveOfferChange={setActiveOfferId} />
-            </section>
-            <div className="cities__right-section">
-              <Map className="cities__map" city={city} offers={offers} activeOfferId={activeOfferId} />
+          {isEmpty ? (
+            <MainEmpty cityName={city.name} />
+          ) : (
+            <div className="cities__places-container container">
+              <section className="cities__places places">
+                <h2 className="visually-hidden">Places</h2>
+                <b className="places__found">{offers.length} places to stay in {city.name}</b>
+                <SortOptions activeSort={activeSort} onSortChange={setActiveSort} />
+                <OffersList offers={sortedOffers} onActiveOfferChange={setActiveOfferId} />
+              </section>
+              <div className="cities__right-section">
+                <Map className="cities__map" city={city} offers={offers} activeOfferId={activeOfferId} />
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </main>
     </div>

@@ -8,7 +8,7 @@ import FavoritesPage from '../pages/favorites/favorites';
 import OfferPage from '../pages/offer/offer';
 import NotFoundPage from '../pages/not-found/not-found';
 import {useAppDispatch, useAppSelector} from '../hooks';
-import {checkAuthAction, fetchOffersAction} from '../store/api-actions';
+import {checkAuthAction, fetchFavoritesAction, fetchOffersAction} from '../store/api-actions';
 import {selectAuthorizationStatus, selectIsOffersLoading} from '../store/selectors';
 import Spinner from '../components/spinner/spinner';
 
@@ -21,6 +21,12 @@ function App(): JSX.Element {
     dispatch(fetchOffersAction());
     dispatch(checkAuthAction());
   }, [dispatch]);
+
+  useEffect(() => {
+    if (authorizationStatus === AuthorizationStatus.Auth) {
+      dispatch(fetchFavoritesAction());
+    }
+  }, [dispatch, authorizationStatus]);
 
   if (isOffersLoading || authorizationStatus === AuthorizationStatus.Unknown) {
     return <Spinner />;

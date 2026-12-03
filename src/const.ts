@@ -9,6 +9,7 @@ export const AppRoute = {
 export const APIRoute = {
   Offers: '/offers',
   Comments: '/comments',
+  Favorite: '/favorite',
   Login: '/login',
   Logout: '/logout',
 } as const;
@@ -17,6 +18,7 @@ export const NameSpace = {
   App: 'APP',
   Offers: 'OFFERS',
   Offer: 'OFFER',
+  Favorites: 'FAVORITES',
   User: 'USER',
 } as const;
 

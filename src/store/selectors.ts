@@ -23,10 +23,9 @@ export const selectAuthorizationStatus = (state: State) => state[NameSpace.User]
 
 export const selectUser = (state: State) => state[NameSpace.User].user;
 
-export const selectFavoriteOffers = createSelector(
-  [selectOffers],
-  (offers) => offers.filter((offer) => offer.isFavorite)
-);
+export const selectFavoriteOffers = (state: State) => state[NameSpace.Favorites].favorites;
+
+export const selectIsFavoritesLoading = (state: State) => state[NameSpace.Favorites].isFavoritesLoading;
 
 export const selectFavoriteOffersByCity = createSelector(
   [selectFavoriteOffers],

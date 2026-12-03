@@ -1,7 +1,12 @@
 import {createSlice} from '@reduxjs/toolkit';
 import {NameSpace} from '../../const';
 import {OfferPreview} from '../../types/offer';
-import {fetchOffersAction} from '../api-actions';
+import {
+  changeFavoriteStatusAction,
+  fetchFavoritesAction,
+  fetchOffersAction,
+  logoutAction,
+} from '../api-actions';
 
 type OffersData = {
   offers: OfferPreview[];
@@ -11,6 +16,12 @@ type OffersData = {
 const initialState: OffersData = {
   offers: [],
   isOffersLoading: false,
+};
+
+const resetFavorites = (state: OffersData) => {
+  state.offers.forEach((offer) => {
+    offer.isFavorite = false;
+  });
 };
 
 export const offersData = createSlice({
@@ -28,6 +39,21 @@ export const offersData = createSlice({
       })
       .addCase(fetchOffersAction.rejected, (state) => {
         state.isOffersLoading = false;
-      });
+      })
+      .addCase(fetchFavoritesAction.fulfilled, (state, action) => {
+        const favoriteIds = new Set(action.payload.map(({id}) => id));
+        state.offers.forEach((offer) => {
+          offer.isFavorite = favoriteIds.has(offer.id);
+        });
+      })
+      .addCase(changeFavoriteStatusAction.fulfilled, (state, action) => {
+        const offer = state.offers.find(({id}) => id === action.payload.id);
+
+        if (offer) {
+          offer.isFavorite = action.payload.isFavorite;
+        }
+      })
+      .addCase(logoutAction.fulfilled, resetFavorites)
+      .addCase(logoutAction.rejected, resetFavorites);
   },
 });
