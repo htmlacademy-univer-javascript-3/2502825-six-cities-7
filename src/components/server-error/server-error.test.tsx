@@ -1,13 +1,13 @@
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {withHistory, withStore} from '../../test-wrappers';
+import {wrapWithHistory, wrapWithStore} from '../../test-wrappers';
 import ServerError from './server-error';
 
 describe('Component: ServerError', () => {
   it('should render error message, header and retry button', () => {
-    const {withStoreComponent} = withStore(withHistory(<ServerError onRetry={() => undefined} />));
+    const {wrappedComponent} = wrapWithStore(wrapWithHistory(<ServerError onRetry={() => undefined} />));
 
-    render(withStoreComponent);
+    render(wrappedComponent);
 
     expect(screen.getByRole('heading', {name: 'Server is not available'})).toBeInTheDocument();
     expect(screen.getByText('Failed to load data. Please check your connection and try again later.')).toBeInTheDocument();
@@ -16,12 +16,12 @@ describe('Component: ServerError', () => {
   });
 
   it('should call "onRetry" on "Try again" click', async () => {
-    const handleRetry = vi.fn();
-    const {withStoreComponent} = withStore(withHistory(<ServerError onRetry={handleRetry} />));
-    render(withStoreComponent);
+    const handleRetryClick = vi.fn();
+    const {wrappedComponent} = wrapWithStore(wrapWithHistory(<ServerError onRetry={handleRetryClick} />));
+    render(wrappedComponent);
 
     await userEvent.click(screen.getByRole('button', {name: 'Try again'}));
 
-    expect(handleRetry).toHaveBeenCalledTimes(1);
+    expect(handleRetryClick).toHaveBeenCalledTimes(1);
   });
 });

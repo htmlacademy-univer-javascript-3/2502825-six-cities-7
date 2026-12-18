@@ -2,7 +2,7 @@ import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {createMemoryHistory} from 'history';
 import {Route, Routes} from 'react-router-dom';
-import {AppRoute, AuthorizationStatus, MAX_NEARBY_COUNT, NameSpace} from '../../const';
+import {AppRoute, AuthorizationStatus, DisplayLimit, NameSpace} from '../../const';
 import {fetchNearbyOffersAction, fetchOfferAction, fetchReviewsAction} from '../../store/api-actions';
 import {
   extractActionsTypes,
@@ -12,16 +12,15 @@ import {
   makeFakeReview,
   makeFakeStore,
 } from '../../test-mocks';
-import {withHistory, withStore} from '../../test-wrappers';
-import {Offer} from '../../types/offer';
-import {State} from '../../types/state';
+import {wrapWithHistory, wrapWithStore} from '../../test-wrappers';
+import {Offer, State} from '../../types';
 import OfferPage from './offer';
 
 describe('Page: OfferPage', () => {
   const renderOfferPage = (offerId: string, offerState: Partial<State[typeof NameSpace.Offer]>, initialState: Partial<State> = {}) => {
     const mockHistory = createMemoryHistory();
     mockHistory.push(`/offer/${offerId}`);
-    const {withStoreComponent, mockStore} = withStore(withHistory(
+    const {wrappedComponent, mockStore} = wrapWithStore(wrapWithHistory(
       <Routes>
         <Route path={AppRoute.Offer} element={<OfferPage />} />
       </Routes>,
@@ -30,7 +29,7 @@ describe('Page: OfferPage', () => {
       [NameSpace.Offer]: {...makeFakeStore()[NameSpace.Offer], ...offerState},
       ...initialState,
     });
-    const {container} = render(withStoreComponent);
+    const {container} = render(wrappedComponent);
 
     return {container, mockStore};
   };
@@ -56,7 +55,7 @@ describe('Page: OfferPage', () => {
   it('should render "NotFoundPage" when offer does not exist', () => {
     renderOfferPage('unknown-id', {isOfferNotFound: true});
 
-    expect(screen.getByText('404. Page not found')).toBeInTheDocument();
+    expect(screen.getByText('404 Not Found')).toBeInTheDocument();
   });
 
   it('should render server error instead of endless spinner when offer failed to load', () => {
@@ -129,13 +128,13 @@ describe('Page: OfferPage', () => {
   it('should render reviews and no more than 3 nearby offers', () => {
     const offer = makeOffer();
     const reviews = [makeFakeReview(), makeFakeReview()];
-    const nearbyOffers = Array.from({length: MAX_NEARBY_COUNT + 1}, makeFakeOfferPreview);
+    const nearbyOffers = Array.from({length: DisplayLimit.NearbyOffers + 1}, makeFakeOfferPreview);
 
     const {container} = renderOfferPage(offer.id, {offer, reviews, nearbyOffers});
 
     expect(container.querySelector('.reviews__amount')).toHaveTextContent(String(reviews.length));
-    expect(screen.getAllByRole('article')).toHaveLength(MAX_NEARBY_COUNT);
-    expect(container.querySelectorAll('.leaflet-marker-icon')).toHaveLength(MAX_NEARBY_COUNT + 1);
+    expect(screen.getAllByRole('article')).toHaveLength(DisplayLimit.NearbyOffers);
+    expect(container.querySelectorAll('.leaflet-marker-icon')).toHaveLength(DisplayLimit.NearbyOffers + 1);
   });
 
   it('should render review form only for authorized user', () => {

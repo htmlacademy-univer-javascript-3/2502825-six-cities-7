@@ -1,20 +1,21 @@
 import {render, screen} from '@testing-library/react';
-import {AuthorizationStatus, CITIES, NameSpace} from '../../const';
+import {AuthorizationStatus, NameSpace} from '../../const';
 import {fetchFavoritesAction} from '../../store/api-actions';
 import {extractActionsTypes, makeFakeAuthInfo, makeFakeOfferPreview} from '../../test-mocks';
-import {withHistory, withStore} from '../../test-wrappers';
-import {OfferPreview} from '../../types/offer';
+import {wrapWithHistory, wrapWithStore} from '../../test-wrappers';
+import {OfferPreview} from '../../types';
+import {getCityByName} from '../../utils';
 import FavoritesPage from './favorites';
 
 describe('Page: FavoritesPage', () => {
-  const amsterdam = CITIES[3];
+  const amsterdam = getCityByName('Amsterdam');
 
   const renderFavoritesPage = (favorites: OfferPreview[], isFavoritesLoading = false, hasFavoritesError = false) => {
-    const {withStoreComponent, mockStore} = withStore(withHistory(<FavoritesPage />), {
+    const {wrappedComponent, mockStore} = wrapWithStore(wrapWithHistory(<FavoritesPage />), {
       [NameSpace.User]: {authorizationStatus: AuthorizationStatus.Auth, user: makeFakeAuthInfo()},
       [NameSpace.Favorites]: {favorites, isFavoritesLoading, hasFavoritesError},
     });
-    const {container} = render(withStoreComponent);
+    const {container} = render(wrappedComponent);
 
     return {container, mockStore};
   };

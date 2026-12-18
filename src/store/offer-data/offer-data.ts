@@ -1,7 +1,6 @@
 import {createSlice} from '@reduxjs/toolkit';
 import {NameSpace} from '../../const';
-import {Offer, OfferPreview} from '../../types/offer';
-import {Review} from '../../types/review';
+import {Offer, OfferPreview, Review} from '../../types';
 import {
   changeFavoriteStatusAction,
   fetchNearbyOffersAction,

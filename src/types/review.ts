@@ -1,4 +1,4 @@
-import {Host} from './offer';
+import {Host, OfferId} from './offer';
 
 export type Review = {
   id: string;
@@ -8,8 +8,8 @@ export type Review = {
   rating: number;
 };
 
-export type ReviewData = {
-  offerId: string;
+export type NewReview = {
+  offerId: OfferId;
   comment: string;
   rating: number;
 };

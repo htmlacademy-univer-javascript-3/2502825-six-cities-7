@@ -9,10 +9,19 @@ type SortOptionsProps = {
 function SortOptions({activeSort, onSortChange}: SortOptionsProps): JSX.Element {
   const [isOpened, setIsOpened] = useState(false);
 
+  const handleSortTypeClick = () => {
+    setIsOpened((isCurrentlyOpened) => !isCurrentlyOpened);
+  };
+
+  const handleOptionClick = (sort: SortType) => {
+    onSortChange(sort);
+    setIsOpened(false);
+  };
+
   return (
     <form className="places__sorting" action="#" method="get">
       <span className="places__sorting-caption">Sort by</span>{' '}
-      <span className="places__sorting-type" tabIndex={0} onClick={() => setIsOpened((prev) => !prev)}>
+      <span className="places__sorting-type" tabIndex={0} onClick={handleSortTypeClick}>
         {activeSort}
         <svg className="places__sorting-arrow" width="7" height="4">
           <use xlinkHref="#icon-arrow-select"></use>
@@ -24,10 +33,7 @@ function SortOptions({activeSort, onSortChange}: SortOptionsProps): JSX.Element 
             key={sort}
             className={`places__option${sort === activeSort ? ' places__option--active' : ''}`}
             tabIndex={0}
-            onClick={() => {
-              onSortChange(sort);
-              setIsOpened(false);
-            }}
+            onClick={() => handleOptionClick(sort)}
           >
             {sort}
           </li>

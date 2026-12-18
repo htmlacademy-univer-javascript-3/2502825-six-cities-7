@@ -10,22 +10,22 @@ import {useAppDispatch, useAppSelector} from '.';
 describe('Hooks: useAppDispatch and useAppSelector', () => {
   const {mockStore} = makeMockStore({[NameSpace.App]: {city: 'Brussels'}});
 
-  const wrapper = ({children}: PropsWithChildren) => (
-    <Provider store={mockStore}>{children}</Provider>
-  );
+  function StoreProvider({children}: PropsWithChildren): JSX.Element {
+    return <Provider store={mockStore}>{children}</Provider>;
+  }
 
   beforeEach(() => {
     mockStore.clearActions();
   });
 
   it('should return value from store with "useAppSelector"', () => {
-    const {result} = renderHook(() => useAppSelector(selectCity), {wrapper});
+    const {result} = renderHook(() => useAppSelector(selectCity), {wrapper: StoreProvider});
 
     expect(result.current).toBe('Brussels');
   });
 
   it('should dispatch action to store with "useAppDispatch"', () => {
-    const {result} = renderHook(() => useAppDispatch(), {wrapper});
+    const {result} = renderHook(() => useAppDispatch(), {wrapper: StoreProvider});
 
     result.current(changeCity('Cologne'));
 

@@ -1,8 +1,15 @@
 import {memo} from 'react';
-import {Review as ReviewData} from '../../types/review';
+import {Review as ReviewInfo} from '../../types';
+import {getRatingWidth} from '../../utils';
+
+const ReviewDate = {
+  Locale: 'en-US',
+  IsoLength: 'YYYY-MM-DD'.length,
+  Options: {month: 'long', year: 'numeric'},
+} as const;
 
 type ReviewProps = {
-  review: ReviewData;
+  review: ReviewInfo;
 };
 
 function Review({review}: ReviewProps): JSX.Element {
@@ -22,15 +29,15 @@ function Review({review}: ReviewProps): JSX.Element {
       <div className="reviews__info">
         <div className="reviews__rating rating">
           <div className="reviews__stars rating__stars">
-            <span style={{width: `${Math.round(rating) * 20}%`}}></span>
+            <span style={{width: getRatingWidth(rating)}}></span>
             <span className="visually-hidden">Rating</span>
           </div>
         </div>
         <p className="reviews__text">
           {comment}
         </p>
-        <time className="reviews__time" dateTime={reviewDate.toISOString().slice(0, 10)}>
-          {reviewDate.toLocaleString('en-US', {month: 'long', year: 'numeric'})}
+        <time className="reviews__time" dateTime={reviewDate.toISOString().slice(0, ReviewDate.IsoLength)}>
+          {reviewDate.toLocaleString(ReviewDate.Locale, ReviewDate.Options)}
         </time>
       </div>
     </li>

@@ -1,8 +1,14 @@
 import {ChangeEvent, FormEvent, Fragment, memo, useState} from 'react';
 import {CommentLength, RATING_OPTIONS} from '../../const';
-import {useAppDispatch} from '../../hooks';
+import {useAppDispatch, useIsMounted} from '../../hooks';
 import {postReviewAction} from '../../store/api-actions';
-import {Offer} from '../../types/offer';
+import {OfferId} from '../../types';
+import './review-form.css';
+
+const FormField = {
+  Rating: 'rating',
+  Comment: 'comment',
+} as const;
 
 type Rating = typeof RATING_OPTIONS[number]['value'];
 
@@ -12,13 +18,14 @@ type ReviewFormData = {
 };
 
 type ReviewFormProps = {
-  offerId: Offer['id'];
+  offerId: OfferId;
 };
 
 const INITIAL_FORM_DATA: ReviewFormData = {rating: null, comment: ''};
 
 function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
   const dispatch = useAppDispatch();
+  const checkIsMounted = useIsMounted();
   const [formData, setFormData] = useState<ReviewFormData>(INITIAL_FORM_DATA);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasError, setHasError] = useState(false);
@@ -30,10 +37,10 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
 
   const handleFieldChange = (evt: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const {name, value} = evt.target;
-    setFormData({...formData, [name]: name === 'rating' ? Number(value) : value});
+    setFormData({...formData, [name]: name === FormField.Rating ? Number(value) : value});
   };
 
-  const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
+  const handleFormSubmit = (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
 
     if (!isValid || formData.rating === null) {
@@ -45,20 +52,32 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
 
     dispatch(postReviewAction({offerId, comment: formData.comment.trim(), rating: formData.rating}))
       .unwrap()
-      .then(() => setFormData(INITIAL_FORM_DATA))
-      .catch(() => setHasError(true))
-      .finally(() => setIsSubmitting(false));
+      .then(() => {
+        if (checkIsMounted()) {
+          setFormData(INITIAL_FORM_DATA);
+        }
+      })
+      .catch(() => {
+        if (checkIsMounted()) {
+          setHasError(true);
+        }
+      })
+      .finally(() => {
+        if (checkIsMounted()) {
+          setIsSubmitting(false);
+        }
+      });
   };
 
   return (
-    <form className="reviews__form form" action="#" method="post" onSubmit={handleSubmit}>
+    <form className="reviews__form form" action="#" method="post" onSubmit={handleFormSubmit}>
       <label className="reviews__label form__label" htmlFor="review">Your review</label>
       <div className="reviews__rating-form form__rating">
         {RATING_OPTIONS.map(({value, title}) => (
           <Fragment key={value}>
             <input
               className="form__rating-input visually-hidden"
-              name="rating"
+              name={FormField.Rating}
               value={value}
               id={`${value}-stars`}
               type="radio"
@@ -77,7 +96,7 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
       <textarea
         className="reviews__textarea form__textarea"
         id="review"
-        name="comment"
+        name={FormField.Comment}
         placeholder="Tell how was your stay, what you like and what can be improved"
         maxLength={CommentLength.Max}
         value={formData.comment}
@@ -86,7 +105,7 @@ function ReviewForm({offerId}: ReviewFormProps): JSX.Element {
       >
       </textarea>
       {hasError && (
-        <p className="reviews__error" style={{color: '#ff5a5a'}}>
+        <p className="reviews__error">
           Failed to send your review. Please try again.
         </p>
       )}

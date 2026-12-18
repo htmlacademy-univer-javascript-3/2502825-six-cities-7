@@ -1,13 +1,12 @@
 import {render} from '@testing-library/react';
-import {CITIES} from '../../const';
+import {CITIES, MarkerUrl} from '../../const';
 import {makeFakeOfferPreview} from '../../test-mocks';
 import Map from './map';
 
-const DEFAULT_ICON_URL = 'img/pin.svg';
-const ACTIVE_ICON_URL = 'img/pin-active.svg';
 
 describe('Component: Map', () => {
-  const city = {...CITIES[0], location: {...CITIES[0].location}};
+  const [firstCity] = CITIES;
+  const city = {...firstCity, location: {...firstCity.location}};
   const offers = [makeFakeOfferPreview(), makeFakeOfferPreview(), makeFakeOfferPreview()];
 
   const getMarkerIcons = (container: HTMLElement) =>
@@ -24,7 +23,7 @@ describe('Component: Map', () => {
   it('should render marker for every offer', () => {
     const {container} = render(<Map className="cities__map" city={city} offers={offers} />);
 
-    expect(getMarkerIcons(container)).toEqual([DEFAULT_ICON_URL, DEFAULT_ICON_URL, DEFAULT_ICON_URL]);
+    expect(getMarkerIcons(container)).toEqual([MarkerUrl.Default, MarkerUrl.Default, MarkerUrl.Default]);
   });
 
   it('should highlight marker of active offer', () => {
@@ -32,7 +31,7 @@ describe('Component: Map', () => {
       <Map className="cities__map" city={city} offers={offers} activeOfferId={offers[1].id} />
     );
 
-    expect(getMarkerIcons(container)).toEqual([DEFAULT_ICON_URL, ACTIVE_ICON_URL, DEFAULT_ICON_URL]);
+    expect(getMarkerIcons(container)).toEqual([MarkerUrl.Default, MarkerUrl.Active, MarkerUrl.Default]);
   });
 
   it('should update markers when active offer changes', () => {
@@ -42,6 +41,6 @@ describe('Component: Map', () => {
 
     rerender(<Map className="cities__map" city={city} offers={offers} activeOfferId={null} />);
 
-    expect(getMarkerIcons(container)).toEqual([DEFAULT_ICON_URL, DEFAULT_ICON_URL, DEFAULT_ICON_URL]);
+    expect(getMarkerIcons(container)).toEqual([MarkerUrl.Default, MarkerUrl.Default, MarkerUrl.Default]);
   });
 });

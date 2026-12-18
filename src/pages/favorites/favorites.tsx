@@ -2,7 +2,7 @@ import {useCallback, useEffect} from 'react';
 import {Link} from 'react-router-dom';
 import {AppRoute} from '../../const';
 import PlaceCard from '../../components/place-card/place-card';
-import HeaderNav from '../../components/header-nav/header-nav';
+import Header from '../../components/header/header';
 import Spinner from '../../components/spinner/spinner';
 import FavoritesEmpty from '../../components/favorites-empty/favorites-empty';
 import ServerError from '../../components/server-error/server-error';
@@ -19,8 +19,8 @@ function FavoritesPage(): JSX.Element {
   const offersByCity = useAppSelector(selectFavoriteOffersByCity);
   const isFavoritesLoading = useAppSelector(selectIsFavoritesLoading);
   const hasFavoritesError = useAppSelector(selectHasFavoritesError);
-  const cities = Object.entries(offersByCity);
-  const isEmpty = cities.length === 0;
+  const cityGroups = Object.entries(offersByCity);
+  const isEmpty = cityGroups.length === 0;
 
   const loadFavorites = useCallback(() => {
     dispatch(fetchFavoritesAction());
@@ -30,8 +30,12 @@ function FavoritesPage(): JSX.Element {
     loadFavorites();
   }, [loadFavorites]);
 
+  const handleRetryClick = () => {
+    loadFavorites();
+  };
+
   if (hasFavoritesError && !isFavoritesLoading) {
-    return <ServerError onRetry={loadFavorites} />;
+    return <ServerError onRetry={handleRetryClick} />;
   }
 
   if (isEmpty && isFavoritesLoading) {
@@ -40,18 +44,7 @@ function FavoritesPage(): JSX.Element {
 
   return (
     <div className={`page${isEmpty ? ' page--favorites-empty' : ''}`}>
-      <header className="header">
-        <div className="container">
-          <div className="header__wrapper">
-            <div className="header__left">
-              <Link className="header__logo-link" to={AppRoute.Main}>
-                <img className="header__logo" src="img/logo.svg" alt="6 cities logo" width="81" height="41" />
-              </Link>
-            </div>
-            <HeaderNav />
-          </div>
-        </div>
-      </header>
+      <Header />
 
       <main className={`page__main page__main--favorites${isEmpty ? ' page__main--favorites-empty' : ''}`}>
         <div className="page__favorites-container container">
@@ -61,7 +54,7 @@ function FavoritesPage(): JSX.Element {
             <section className="favorites">
               <h1 className="favorites__title">Saved listing</h1>
               <ul className="favorites__list">
-                {cities.map(([city, cityOffers]) => (
+                {cityGroups.map(([city, cityOffers]) => (
                   <li className="favorites__locations-items" key={city}>
                     <div className="favorites__locations locations locations--current">
                       <div className="locations__item">

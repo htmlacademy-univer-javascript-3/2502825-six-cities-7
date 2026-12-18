@@ -9,8 +9,8 @@ import {
   makeFakeOfferPreview,
   makeFakeStore,
 } from '../test-mocks';
-import {withHistory, withStore} from '../test-wrappers';
-import {State} from '../types/state';
+import {wrapWithHistory, wrapWithStore} from '../test-wrappers';
+import {State} from '../types';
 import App from './app';
 
 const makeAuthState = (): Partial<State> => ({
@@ -21,8 +21,8 @@ describe('Application Routing', () => {
   let mockHistory: MemoryHistory;
 
   const renderApp = (initialState: Partial<State> = {}) => {
-    const {withStoreComponent, mockStore} = withStore(withHistory(<App />, mockHistory), initialState);
-    render(withStoreComponent);
+    const {wrappedComponent, mockStore} = wrapWithStore(wrapWithHistory(<App />, mockHistory), initialState);
+    render(wrappedComponent);
 
     return mockStore;
   };
@@ -153,7 +153,7 @@ describe('Application Routing', () => {
       [NameSpace.Offer]: {...makeFakeStore()[NameSpace.Offer], isOfferNotFound: true},
     });
 
-    expect(screen.getByText('404. Page not found')).toBeInTheDocument();
+    expect(screen.getByText('404 Not Found')).toBeInTheDocument();
   });
 
   it('should render "NotFoundPage" when user navigate to non-existent route', () => {
@@ -161,7 +161,7 @@ describe('Application Routing', () => {
 
     renderApp();
 
-    expect(screen.getByText('404. Page not found')).toBeInTheDocument();
+    expect(screen.getByText('404 Not Found')).toBeInTheDocument();
     expect(screen.getByRole('link', {name: 'Go to main page'})).toBeInTheDocument();
   });
 });

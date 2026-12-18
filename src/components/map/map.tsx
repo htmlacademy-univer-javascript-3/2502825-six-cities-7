@@ -1,26 +1,31 @@
 import {memo, useEffect, useRef} from 'react';
 import leaflet from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import useMap from '../../hooks/use-map';
-import {City, OfferPreview} from '../../types/offer';
+import {MarkerUrl} from '../../const';
+import {useMap} from '../../hooks';
+import {ActiveOfferId, City, MapPoint} from '../../types';
 
-const defaultIcon = leaflet.icon({
-  iconUrl: 'img/pin.svg',
-  iconSize: [27, 39],
-  iconAnchor: [13.5, 39],
+const MarkerSize = {
+  Width: 27,
+  Height: 39,
+} as const;
+
+const createMarkerIcon = (iconUrl: string) => leaflet.icon({
+  iconUrl,
+  iconSize: [MarkerSize.Width, MarkerSize.Height],
+  iconAnchor: [MarkerSize.Width / 2, MarkerSize.Height],
 });
 
-const activeIcon = leaflet.icon({
-  iconUrl: 'img/pin-active.svg',
-  iconSize: [27, 39],
-  iconAnchor: [13.5, 39],
-});
+const MarkerIcon = {
+  Default: createMarkerIcon(MarkerUrl.Default),
+  Active: createMarkerIcon(MarkerUrl.Active),
+} as const;
 
 type MapProps = {
   className: string;
   city: City;
-  offers: Pick<OfferPreview, 'id' | 'location'>[];
-  activeOfferId?: OfferPreview['id'] | null;
+  offers: MapPoint[];
+  activeOfferId?: ActiveOfferId;
 };
 
 function Map({className, city, offers, activeOfferId = null}: MapProps): JSX.Element {
@@ -44,7 +49,7 @@ function Map({className, city, offers, activeOfferId = null}: MapProps): JSX.Ele
     const markers = leaflet.layerGroup(
       offers.map((offer) =>
         leaflet.marker([offer.location.latitude, offer.location.longitude], {
-          icon: offer.id === activeOfferId ? activeIcon : defaultIcon,
+          icon: offer.id === activeOfferId ? MarkerIcon.Active : MarkerIcon.Default,
         })
       )
     ).addTo(map);

@@ -1,11 +1,11 @@
 import {useCallback, useEffect} from 'react';
-import {Link, useParams} from 'react-router-dom';
-import {AppRoute, AuthorizationStatus} from '../../const';
+import {useParams} from 'react-router-dom';
+import {AuthorizationStatus, DisplayLimit} from '../../const';
 import ReviewForm from '../../components/review-form/review-form';
 import ReviewsList from '../../components/reviews-list/reviews-list';
 import Map from '../../components/map/map';
 import OffersList from '../../components/offers-list/offers-list';
-import HeaderNav from '../../components/header-nav/header-nav';
+import Header from '../../components/header/header';
 import FavoriteButton from '../../components/favorite-button/favorite-button';
 import Spinner from '../../components/spinner/spinner';
 import ServerError from '../../components/server-error/server-error';
@@ -22,12 +22,7 @@ import {
   selectReviews,
   selectShownNearbyOffers,
 } from '../../store/selectors';
-
-const MAX_IMAGES_COUNT = 6;
-
-const capitalize = (value: string) => value[0].toUpperCase() + value.slice(1);
-
-const pluralize = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+import {capitalize, getRatingWidth, pluralize} from '../../utils';
 
 function OfferPage(): JSX.Element {
   const {id} = useParams();
@@ -51,12 +46,16 @@ function OfferPage(): JSX.Element {
     dispatch(fetchReviewsAction(id));
   }, [dispatch, id]);
 
+  const handleRetryClick = () => {
+    loadOffer();
+  };
+
   useEffect(() => {
     loadOffer();
   }, [loadOffer]);
 
   if (hasOfferError && !isOfferLoading) {
-    return <ServerError onRetry={loadOffer} />;
+    return <ServerError onRetry={handleRetryClick} />;
   }
 
   if (isOfferNotFound && !isOfferLoading) {
@@ -74,24 +73,13 @@ function OfferPage(): JSX.Element {
 
   return (
     <div className="page">
-      <header className="header">
-        <div className="container">
-          <div className="header__wrapper">
-            <div className="header__left">
-              <Link className="header__logo-link" to={AppRoute.Main}>
-                <img className="header__logo" src="img/logo.svg" alt="6 cities logo" width="81" height="41" />
-              </Link>
-            </div>
-            <HeaderNav />
-          </div>
-        </div>
-      </header>
+      <Header />
 
       <main className="page__main page__main--offer">
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              {images.slice(0, MAX_IMAGES_COUNT).map((image) => (
+              {images.slice(0, DisplayLimit.Images).map((image) => (
                 <div className="offer__image-wrapper" key={image}>
                   <img className="offer__image" src={image} alt={title} />
                 </div>
@@ -113,7 +101,7 @@ function OfferPage(): JSX.Element {
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">
-                  <span style={{width: `${Math.round(rating) * 20}%`}}></span>
+                  <span style={{width: getRatingWidth(rating)}}></span>
                   <span className="visually-hidden">Rating</span>
                 </div>
                 <span className="offer__rating-value rating__value">{rating}</span>
@@ -180,7 +168,7 @@ function OfferPage(): JSX.Element {
         <div className="container">
           <section className="near-places places">
             <h2 className="near-places__title">Other places in the neighbourhood</h2>
-            <OffersList offers={shownNearbyOffers} variant="near-places" />
+            <OffersList offers={shownNearbyOffers} variant="nearPlaces" />
           </section>
         </div>
       </main>

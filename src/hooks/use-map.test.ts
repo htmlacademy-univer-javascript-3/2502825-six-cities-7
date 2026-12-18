@@ -1,5 +1,5 @@
 import {renderHook} from '@testing-library/react';
-import {Map} from 'leaflet';
+import {Map as LeafletMap} from 'leaflet';
 import useMap from './use-map';
 
 describe('Hook: useMap', () => {
@@ -16,7 +16,7 @@ describe('Hook: useMap', () => {
 
     const {result} = renderHook(() => useMap(mapRef));
 
-    expect(result.current).toBeInstanceOf(Map);
+    expect(result.current).toBeInstanceOf(LeafletMap);
   });
 
   it('should keep the same map instance on rerender', () => {
@@ -33,7 +33,7 @@ describe('Hook: useMap', () => {
     const mapRef = {current: document.createElement('section')};
 
     const {result, unmount} = renderHook(() => useMap(mapRef));
-    const removeSpy = vi.spyOn(result.current as Map, 'remove');
+    const removeSpy = vi.spyOn(result.current as LeafletMap, 'remove');
     unmount();
 
     expect(removeSpy).toHaveBeenCalledTimes(1);

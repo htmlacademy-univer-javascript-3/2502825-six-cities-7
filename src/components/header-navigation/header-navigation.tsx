@@ -5,13 +5,13 @@ import {useAppDispatch, useAppSelector} from '../../hooks';
 import {logoutAction} from '../../store/api-actions';
 import {selectAuthorizationStatus, selectFavoriteCount, selectUser} from '../../store/selectors';
 
-function HeaderNav(): JSX.Element {
+function HeaderNavigation(): JSX.Element {
   const dispatch = useAppDispatch();
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
   const user = useAppSelector(selectUser);
   const favoriteCount = useAppSelector(selectFavoriteCount);
 
-  const handleSignOutClick = (evt: MouseEvent<HTMLAnchorElement>) => {
+  const handleLogoutClick = (evt: MouseEvent<HTMLAnchorElement>) => {
     evt.preventDefault();
     dispatch(logoutAction());
   };
@@ -44,7 +44,7 @@ function HeaderNav(): JSX.Element {
           </Link>
         </li>
         <li className="header__nav-item">
-          <Link className="header__nav-link" to={AppRoute.Main} onClick={handleSignOutClick}>
+          <Link className="header__nav-link" to={AppRoute.Main} onClick={handleLogoutClick}>
             <span className="header__signout">Sign out</span>
           </Link>
         </li>
@@ -53,6 +53,6 @@ function HeaderNav(): JSX.Element {
   );
 }
 
-const MemoizedHeaderNav = memo(HeaderNav);
+const MemoizedHeaderNavigation = memo(HeaderNavigation);
 
-export default MemoizedHeaderNav;
+export default MemoizedHeaderNavigation;

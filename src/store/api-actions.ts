@@ -2,11 +2,21 @@ import {createAsyncThunk} from '@reduxjs/toolkit';
 import {AxiosInstance, isAxiosError} from 'axios';
 import {StatusCodes} from 'http-status-codes';
 import {APIRoute} from '../const';
-import {Offer, OfferPreview} from '../types/offer';
-import {Review, ReviewData} from '../types/review';
-import {AppDispatch, State} from '../types/state';
-import {AuthData, AuthInfo} from '../types/user';
-import {dropToken, saveToken} from '../services/token';
+import {
+  AppDispatch,
+  AuthData,
+  AuthInfo,
+  FavoriteStatusData,
+  NewReview,
+  Offer,
+  OfferId,
+  OfferPreview,
+  Review,
+  State,
+} from '../types';
+import {dropToken, saveToken} from '../services';
+
+const NEARBY_PATH = 'nearby';
 
 type ThunkConfig = {
   dispatch: AppDispatch;
@@ -15,15 +25,15 @@ type ThunkConfig = {
 };
 
 export const fetchOffersAction = createAsyncThunk<OfferPreview[], undefined, ThunkConfig>(
-  'data/fetchOffers',
-  async (_arg, {extra: api}) => {
+  'offers/fetch',
+  async (_argument, {extra: api}) => {
     const {data} = await api.get<OfferPreview[]>(APIRoute.Offers);
     return data;
   },
 );
 
-export const fetchOfferAction = createAsyncThunk<Offer | null, Offer['id'], ThunkConfig>(
-  'data/fetchOffer',
+export const fetchOfferAction = createAsyncThunk<Offer | null, OfferId, ThunkConfig>(
+  'offer/fetch',
   async (offerId, {extra: api}) => {
     try {
       const {data} = await api.get<Offer>(`${APIRoute.Offers}/${offerId}`);
@@ -38,24 +48,24 @@ export const fetchOfferAction = createAsyncThunk<Offer | null, Offer['id'], Thun
   },
 );
 
-export const fetchNearbyOffersAction = createAsyncThunk<OfferPreview[], Offer['id'], ThunkConfig>(
-  'data/fetchNearbyOffers',
+export const fetchNearbyOffersAction = createAsyncThunk<OfferPreview[], OfferId, ThunkConfig>(
+  'offer/fetchNearbyOffers',
   async (offerId, {extra: api}) => {
-    const {data} = await api.get<OfferPreview[]>(`${APIRoute.Offers}/${offerId}/nearby`);
+    const {data} = await api.get<OfferPreview[]>(`${APIRoute.Offers}/${offerId}/${NEARBY_PATH}`);
     return data;
   },
 );
 
-export const fetchReviewsAction = createAsyncThunk<Review[], Offer['id'], ThunkConfig>(
-  'data/fetchReviews',
+export const fetchReviewsAction = createAsyncThunk<Review[], OfferId, ThunkConfig>(
+  'offer/fetchReviews',
   async (offerId, {extra: api}) => {
     const {data} = await api.get<Review[]>(`${APIRoute.Comments}/${offerId}`);
     return data;
   },
 );
 
-export const postReviewAction = createAsyncThunk<Review, ReviewData, ThunkConfig>(
-  'data/postReview',
+export const postReviewAction = createAsyncThunk<Review, NewReview, ThunkConfig>(
+  'offer/postReview',
   async ({offerId, comment, rating}, {extra: api}) => {
     const {data} = await api.post<Review>(`${APIRoute.Comments}/${offerId}`, {comment, rating});
     return data;
@@ -64,7 +74,7 @@ export const postReviewAction = createAsyncThunk<Review, ReviewData, ThunkConfig
 
 export const checkAuthAction = createAsyncThunk<AuthInfo, undefined, ThunkConfig>(
   'user/checkAuth',
-  async (_arg, {extra: api}) => {
+  async (_argument, {extra: api}) => {
     const {data} = await api.get<AuthInfo>(APIRoute.Login);
     return data;
   },
@@ -81,7 +91,7 @@ export const loginAction = createAsyncThunk<AuthInfo, AuthData, ThunkConfig>(
 
 export const logoutAction = createAsyncThunk<void, undefined, ThunkConfig>(
   'user/logout',
-  async (_arg, {extra: api}) => {
+  async (_argument, {extra: api}) => {
     try {
       await api.delete(APIRoute.Logout);
     } finally {
@@ -92,13 +102,13 @@ export const logoutAction = createAsyncThunk<void, undefined, ThunkConfig>(
 
 export const fetchFavoritesAction = createAsyncThunk<OfferPreview[], undefined, ThunkConfig>(
   'favorites/fetch',
-  async (_arg, {extra: api}) => {
+  async (_argument, {extra: api}) => {
     const {data} = await api.get<OfferPreview[]>(APIRoute.Favorite);
     return data;
   },
 );
 
-export const changeFavoriteStatusAction = createAsyncThunk<OfferPreview, {offerId: Offer['id']; isFavorite: boolean}, ThunkConfig>(
+export const changeFavoriteStatusAction = createAsyncThunk<OfferPreview, FavoriteStatusData, ThunkConfig>(
   'favorites/changeStatus',
   async ({offerId, isFavorite}, {extra: api}) => {
     const {data} = await api.post<OfferPreview>(`${APIRoute.Favorite}/${offerId}/${Number(isFavorite)}`);

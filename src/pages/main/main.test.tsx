@@ -1,15 +1,16 @@
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {CITIES, NameSpace, SortType} from '../../const';
+import {CITIES, MarkerUrl, NameSpace, SortType} from '../../const';
 import {fetchOffersAction} from '../../store/api-actions';
 import {changeCity} from '../../store/app-process/app-process';
 import {extractActionsTypes, makeFakeOfferPreview} from '../../test-mocks';
-import {withHistory, withStore} from '../../test-wrappers';
-import {OfferPreview} from '../../types/offer';
+import {wrapWithHistory, wrapWithStore} from '../../test-wrappers';
+import {OfferPreview} from '../../types';
+import {getCityByName} from '../../utils';
 import MainPage from './main';
 
 describe('Page: MainPage', () => {
-  const amsterdam = CITIES[3];
+  const amsterdam = getCityByName('Amsterdam');
   const parisOffers = [
     {...makeFakeOfferPreview(), price: 300},
     {...makeFakeOfferPreview(), price: 100},
@@ -21,10 +22,10 @@ describe('Page: MainPage', () => {
   };
 
   const renderMainPage = (offers: OfferPreview[], hasOffersError = false) => {
-    const {withStoreComponent, mockStore} = withStore(withHistory(<MainPage />), {
+    const {wrappedComponent, mockStore} = wrapWithStore(wrapWithHistory(<MainPage />), {
       [NameSpace.Offers]: {offers, isOffersLoading: false, hasOffersError},
     });
-    render(withStoreComponent);
+    render(wrappedComponent);
 
     return mockStore;
   };
@@ -101,6 +102,6 @@ describe('Page: MainPage', () => {
 
     const markerIcons = Array.from(document.querySelectorAll('.leaflet-marker-icon'))
       .map((marker) => marker.getAttribute('src'));
-    expect(markerIcons).toEqual(['img/pin.svg', 'img/pin-active.svg', 'img/pin.svg']);
+    expect(markerIcons).toEqual([MarkerUrl.Default, MarkerUrl.Active, MarkerUrl.Default]);
   });
 });

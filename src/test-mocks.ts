@@ -1,12 +1,19 @@
 import {Action} from '@reduxjs/toolkit';
 import {ThunkDispatch} from 'redux-thunk';
 import {address, datatype, image, internet, lorem, name} from 'faker';
-import {AuthorizationStatus, CITIES, DEFAULT_CITY, NameSpace} from './const';
-import {createAPI} from './services/api';
-import {Host, Location, Offer, OfferPreview} from './types/offer';
-import {Review} from './types/review';
-import {State} from './types/state';
-import {AuthInfo} from './types/user';
+import {AuthorizationStatus, CITIES, DEFAULT_CITY, MAX_RATING, NameSpace} from './const';
+import {createAPI} from './services';
+import {Host, Location, Offer, OfferPreview, Review, State, AuthInfo} from './types';
+
+const [FIRST_CITY] = CITIES;
+
+const FakeValueRange = {
+  Zoom: {min: 8, max: 16},
+  Price: {min: 50, max: 1000},
+  Rating: {min: 1, max: MAX_RATING},
+  Bedrooms: {min: 1, max: 5},
+  Adults: {min: 1, max: 6},
+} as const;
 
 export type AppThunkDispatch = ThunkDispatch<State, ReturnType<typeof createAPI>, Action>;
 
@@ -15,7 +22,7 @@ export const extractActionsTypes = (actions: Action<string>[]) => actions.map(({
 const makeFakeLocation = (): Location => ({
   latitude: Number(address.latitude()),
   longitude: Number(address.longitude()),
-  zoom: datatype.number({min: 8, max: 16}),
+  zoom: datatype.number(FakeValueRange.Zoom),
 });
 
 const makeFakeImageUrl = () => `${image.imageUrl()}?id=${datatype.uuid()}`;
@@ -30,12 +37,12 @@ export const makeFakeOfferPreview = (): OfferPreview => ({
   id: datatype.uuid(),
   title: lorem.sentence(),
   type: 'apartment',
-  price: datatype.number({min: 50, max: 1000}),
-  city: {...CITIES[0], location: {...CITIES[0].location}},
+  price: datatype.number(FakeValueRange.Price),
+  city: {...FIRST_CITY, location: {...FIRST_CITY.location}},
   location: makeFakeLocation(),
   isFavorite: false,
   isPremium: datatype.boolean(),
-  rating: datatype.number({min: 1, max: 5}),
+  rating: datatype.number(FakeValueRange.Rating),
   previewImage: makeFakeImageUrl(),
 });
 
@@ -45,11 +52,11 @@ export const makeFakeOffer = (): Offer => {
   return {
     ...offer,
     description: lorem.paragraph(),
-    bedrooms: datatype.number({min: 1, max: 5}),
+    bedrooms: datatype.number(FakeValueRange.Bedrooms),
     goods: [lorem.word(), lorem.word()],
     host: makeFakeHost(),
     images: [previewImage, makeFakeImageUrl()],
-    maxAdults: datatype.number({min: 1, max: 6}),
+    maxAdults: datatype.number(FakeValueRange.Adults),
   };
 };
 
@@ -58,7 +65,7 @@ export const makeFakeReview = (): Review => ({
   date: datatype.datetime().toISOString(),
   user: makeFakeHost(),
   comment: lorem.sentence(),
-  rating: datatype.number({min: 1, max: 5}),
+  rating: datatype.number(FakeValueRange.Rating),
 });
 
 export const makeFakeAuthInfo = (): AuthInfo => ({

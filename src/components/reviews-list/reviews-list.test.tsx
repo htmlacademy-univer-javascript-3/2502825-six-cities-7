@@ -1,16 +1,16 @@
 import {render, screen} from '@testing-library/react';
-import {MAX_REVIEWS_COUNT} from '../../const';
+import {DisplayLimit} from '../../const';
 import {makeFakeReview} from '../../test-mocks';
 import ReviewsList from './reviews-list';
 
 describe('Component: ReviewsList', () => {
   it('should render total reviews count and no more than 10 reviews', () => {
-    const reviews = Array.from({length: MAX_REVIEWS_COUNT + 2}, makeFakeReview);
+    const reviews = Array.from({length: DisplayLimit.Reviews + 2}, makeFakeReview);
 
     render(<ReviewsList reviews={reviews} />);
 
     expect(screen.getByText(String(reviews.length))).toHaveClass('reviews__amount');
-    expect(screen.getAllByRole('listitem')).toHaveLength(MAX_REVIEWS_COUNT);
+    expect(screen.getAllByRole('listitem')).toHaveLength(DisplayLimit.Reviews);
   });
 
   it('should render reviews from newest to oldest', () => {

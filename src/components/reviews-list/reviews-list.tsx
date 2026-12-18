@@ -1,17 +1,17 @@
 import {memo, useMemo} from 'react';
 import Review from '../review/review';
-import {Review as ReviewData} from '../../types/review';
-import {MAX_REVIEWS_COUNT} from '../../const';
+import {Review as ReviewInfo} from '../../types';
+import {DisplayLimit} from '../../const';
 
 type ReviewsListProps = {
-  reviews: ReviewData[];
+  reviews: ReviewInfo[];
 };
 
 function ReviewsList({reviews}: ReviewsListProps): JSX.Element {
   const shownReviews = useMemo(
     () => [...reviews]
-      .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
-      .slice(0, MAX_REVIEWS_COUNT),
+      .sort((firstReview, secondReview) => Date.parse(secondReview.date) - Date.parse(firstReview.date))
+      .slice(0, DisplayLimit.Reviews),
     [reviews]
   );
 

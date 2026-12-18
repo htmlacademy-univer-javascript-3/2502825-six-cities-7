@@ -1,11 +1,13 @@
 import {MutableRefObject, useEffect, useState} from 'react';
-import leaflet, {Map} from 'leaflet';
+import leaflet, {Map as LeafletMap} from 'leaflet';
 
-const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const TileLayer = {
+  Url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  Attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+} as const;
 
-function useMap(mapRef: MutableRefObject<HTMLElement | null>): Map | null {
-  const [map, setMap] = useState<Map | null>(null);
+function useMap(mapRef: MutableRefObject<HTMLElement | null>): LeafletMap | null {
+  const [map, setMap] = useState<LeafletMap | null>(null);
 
   useEffect(() => {
     if (!mapRef.current) {
@@ -13,7 +15,7 @@ function useMap(mapRef: MutableRefObject<HTMLElement | null>): Map | null {
     }
 
     const instance = leaflet.map(mapRef.current);
-    leaflet.tileLayer(TILE_URL, {attribution: TILE_ATTRIBUTION}).addTo(instance);
+    leaflet.tileLayer(TileLayer.Url, {attribution: TileLayer.Attribution}).addTo(instance);
     setMap(instance);
 
     return () => {

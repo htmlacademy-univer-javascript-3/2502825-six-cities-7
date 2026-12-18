@@ -1,6 +1,4 @@
-import {TypedUseSelectorHook, useDispatch, useSelector} from 'react-redux';
-import {AppDispatch, State} from '../types/state';
-
-export const useAppDispatch = () => useDispatch<AppDispatch>();
-
-export const useAppSelector: TypedUseSelectorHook<State> = useSelector;
+export {default as useAppDispatch} from './use-app-dispatch';
+export {default as useAppSelector} from './use-app-selector';
+export {default as useIsMounted} from './use-is-mounted';
+export {default as useMap} from './use-map';

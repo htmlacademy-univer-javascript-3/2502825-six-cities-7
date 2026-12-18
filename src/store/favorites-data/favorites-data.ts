@@ -1,6 +1,6 @@
-import {createSlice} from '@reduxjs/toolkit';
+import {createSlice, isAnyOf} from '@reduxjs/toolkit';
 import {NameSpace} from '../../const';
-import {OfferPreview} from '../../types/offer';
+import {OfferPreview} from '../../types';
 import {changeFavoriteStatusAction, fetchFavoritesAction, logoutAction} from '../api-actions';
 
 type FavoritesData = {
@@ -13,10 +13,6 @@ const initialState: FavoritesData = {
   favorites: [],
   isFavoritesLoading: false,
   hasFavoritesError: false,
-};
-
-const clearFavorites = (state: FavoritesData) => {
-  state.favorites = [];
 };
 
 export const favoritesData = createSlice({
@@ -45,7 +41,8 @@ export const favoritesData = createSlice({
           state.favorites.push(offer);
         }
       })
-      .addCase(logoutAction.fulfilled, clearFavorites)
-      .addCase(logoutAction.rejected, clearFavorites);
+      .addMatcher(isAnyOf(logoutAction.fulfilled, logoutAction.rejected), (state) => {
+        state.favorites = [];
+      });
   },
 });

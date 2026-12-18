@@ -1,6 +1,6 @@
-import {createSlice} from '@reduxjs/toolkit';
+import {createSlice, isAnyOf} from '@reduxjs/toolkit';
 import {AuthorizationStatus, NameSpace} from '../../const';
-import {AuthInfo} from '../../types/user';
+import {AuthInfo} from '../../types';
 import {checkAuthAction, loginAction, logoutAction} from '../api-actions';
 
 type UserProcess = {
@@ -13,27 +13,19 @@ const initialState: UserProcess = {
   user: null,
 };
 
-const setNoAuth = (state: UserProcess) => {
-  state.authorizationStatus = AuthorizationStatus.NoAuth;
-  state.user = null;
-};
-
 export const userProcess = createSlice({
   name: NameSpace.User,
   initialState,
   reducers: {},
   extraReducers(builder) {
     builder
-      .addCase(checkAuthAction.fulfilled, (state, action) => {
+      .addMatcher(isAnyOf(checkAuthAction.fulfilled, loginAction.fulfilled), (state, action) => {
         state.authorizationStatus = AuthorizationStatus.Auth;
         state.user = action.payload;
       })
-      .addCase(checkAuthAction.rejected, setNoAuth)
-      .addCase(loginAction.fulfilled, (state, action) => {
-        state.authorizationStatus = AuthorizationStatus.Auth;
-        state.user = action.payload;
-      })
-      .addCase(logoutAction.fulfilled, setNoAuth)
-      .addCase(logoutAction.rejected, setNoAuth);
+      .addMatcher(isAnyOf(checkAuthAction.rejected, logoutAction.fulfilled, logoutAction.rejected), (state) => {
+        state.authorizationStatus = AuthorizationStatus.NoAuth;
+        state.user = null;
+      });
   },
 });

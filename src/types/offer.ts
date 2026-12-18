@@ -15,10 +15,16 @@ export type Host = {
   isPro: boolean;
 };
 
-export type OfferType = 'apartment' | 'room' | 'house' | 'hotel';
+type OfferType = 'apartment' | 'room' | 'house' | 'hotel';
+
+export type OfferId = string;
+
+export type ActiveOfferId = OfferId | null;
+
+export type ActiveOfferChangeHandler = (id: ActiveOfferId) => void;
 
 type OfferBase = {
-  id: string;
+  id: OfferId;
   title: string;
   type: OfferType;
   price: number;
@@ -40,4 +46,13 @@ export type Offer = OfferBase & {
   host: Host;
   images: string[];
   maxAdults: number;
+};
+
+export type MapPoint = Pick<OfferPreview, 'id' | 'location'>;
+
+export type OffersByCity = Record<string, OfferPreview[]>;
+
+export type FavoriteStatusData = {
+  offerId: OfferId;
+  isFavorite: boolean;
 };

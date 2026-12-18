@@ -1,14 +1,14 @@
 import {render, screen} from '@testing-library/react';
 import {makeFakeOfferPreview} from '../../test-mocks';
-import {withHistory, withStore} from '../../test-wrappers';
+import {wrapWithHistory, wrapWithStore} from '../../test-wrappers';
 import OffersList from './offers-list';
 
 describe('Component: OffersList', () => {
   it('should render card for every offer', () => {
     const offers = [makeFakeOfferPreview(), makeFakeOfferPreview(), makeFakeOfferPreview()];
-    const {withStoreComponent} = withStore(withHistory(<OffersList offers={offers} />));
+    const {wrappedComponent} = wrapWithStore(wrapWithHistory(<OffersList offers={offers} />));
 
-    render(withStoreComponent);
+    render(wrappedComponent);
 
     expect(screen.getAllByRole('article')).toHaveLength(offers.length);
     offers.forEach(({title}) => {
@@ -16,11 +16,11 @@ describe('Component: OffersList', () => {
     });
   });
 
-  it('should use classes of "near-places" variant', () => {
+  it('should use classes of "nearPlaces" variant', () => {
     const offers = [makeFakeOfferPreview()];
-    const {withStoreComponent} = withStore(withHistory(<OffersList offers={offers} variant="near-places" />));
+    const {wrappedComponent} = wrapWithStore(wrapWithHistory(<OffersList offers={offers} variant="nearPlaces" />));
 
-    render(withStoreComponent);
+    render(wrappedComponent);
 
     expect(screen.getByRole('article')).toHaveClass('near-places__card');
   });

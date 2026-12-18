@@ -8,6 +8,11 @@ type CitiesListProps = {
 };
 
 function CitiesList({cities, activeCity, onCityClick}: CitiesListProps): JSX.Element {
+  const handleCityLinkClick = (evt: MouseEvent<HTMLAnchorElement>, city: CityName) => {
+    evt.preventDefault();
+    onCityClick(city);
+  };
+
   return (
     <ul className="locations__list tabs__list">
       {cities.map((city) => (
@@ -15,10 +20,7 @@ function CitiesList({cities, activeCity, onCityClick}: CitiesListProps): JSX.Ele
           <a
             className={`locations__item-link tabs__item${city === activeCity ? ' tabs__item--active' : ''}`}
             href="#"
-            onClick={(evt: MouseEvent<HTMLAnchorElement>) => {
-              evt.preventDefault();
-              onCityClick(city);
-            }}
+            onClick={(evt) => handleCityLinkClick(evt, city)}
           >
             <span>{city}</span>
           </a>

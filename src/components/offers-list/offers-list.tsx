@@ -1,21 +1,23 @@
 import {memo} from 'react';
 import PlaceCard from '../place-card/place-card';
-import {OfferPreview} from '../../types/offer';
+import {ActiveOfferChangeHandler, OfferPreview} from '../../types';
 
-const ListClassName = {
+const LIST_CLASS_NAMES = {
   cities: 'cities__places-list places__list tabs__content',
-  'near-places': 'near-places__list places__list',
+  nearPlaces: 'near-places__list places__list',
 } as const;
+
+type OffersListVariant = keyof typeof LIST_CLASS_NAMES;
 
 type OffersListProps = {
   offers: OfferPreview[];
-  variant?: keyof typeof ListClassName;
-  onActiveOfferChange?: (id: OfferPreview['id'] | null) => void;
+  variant?: OffersListVariant;
+  onActiveOfferChange?: ActiveOfferChangeHandler;
 };
 
 function OffersList({offers, variant = 'cities', onActiveOfferChange}: OffersListProps): JSX.Element {
   return (
-    <div className={ListClassName[variant]}>
+    <div className={LIST_CLASS_NAMES[variant]}>
       {offers.map((offer) => (
         <PlaceCard
           key={offer.id}

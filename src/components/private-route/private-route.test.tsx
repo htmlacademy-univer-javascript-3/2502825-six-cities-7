@@ -3,7 +3,7 @@ import {createMemoryHistory, MemoryHistory} from 'history';
 import {Route, Routes} from 'react-router-dom';
 import {AppRoute, AuthorizationStatus, NameSpace} from '../../const';
 import {makeFakeAuthInfo} from '../../test-mocks';
-import {withHistory, withStore} from '../../test-wrappers';
+import {wrapWithHistory, wrapWithStore} from '../../test-wrappers';
 import PrivateRoute from './private-route';
 
 describe('Component: PrivateRoute', () => {
@@ -11,7 +11,7 @@ describe('Component: PrivateRoute', () => {
 
   const renderPrivateRoute = (authorizationStatus: AuthorizationStatus) => {
     const user = authorizationStatus === AuthorizationStatus.Auth ? makeFakeAuthInfo() : null;
-    const {withStoreComponent} = withStore(withHistory(
+    const {wrappedComponent} = wrapWithStore(wrapWithHistory(
       <Routes>
         <Route path={AppRoute.Login} element={<span>Public Route</span>} />
         <Route
@@ -28,7 +28,7 @@ describe('Component: PrivateRoute', () => {
       [NameSpace.User]: {authorizationStatus, user},
     });
 
-    render(withStoreComponent);
+    render(wrappedComponent);
   };
 
   beforeEach(() => {

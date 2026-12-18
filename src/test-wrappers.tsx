@@ -5,11 +5,11 @@ import {createMemoryHistory, MemoryHistory} from 'history';
 import {Provider} from 'react-redux';
 import {HistoryRouterProps, unstable_HistoryRouter as HistoryRouter} from 'react-router-dom';
 import thunk from 'redux-thunk';
-import {createAPI} from './services/api';
+import {createAPI} from './services';
 import {AppThunkDispatch, makeFakeStore} from './test-mocks';
-import {State} from './types/state';
+import {State} from './types';
 
-export function withHistory(component: JSX.Element, history?: MemoryHistory) {
+export function wrapWithHistory(component: JSX.Element, history?: MemoryHistory) {
   const memoryHistory = history ?? createMemoryHistory();
 
   return (
@@ -20,7 +20,7 @@ export function withHistory(component: JSX.Element, history?: MemoryHistory) {
 }
 
 type ComponentWithMockStore = {
-  withStoreComponent: JSX.Element;
+  wrappedComponent: JSX.Element;
   mockStore: MockStore;
   mockAxiosAdapter: MockAdapter;
 };
@@ -28,18 +28,18 @@ type ComponentWithMockStore = {
 export function makeMockStore(initialState: Partial<State> = {}) {
   const axios = createAPI();
   const mockAxiosAdapter = new MockAdapter(axios);
-  const middleware = [thunk.withExtraArgument(axios)];
-  const mockStoreCreator = configureMockStore<State, Action<string>, AppThunkDispatch>(middleware);
+  const middlewares = [thunk.withExtraArgument(axios)];
+  const mockStoreCreator = configureMockStore<State, Action<string>, AppThunkDispatch>(middlewares);
   const mockStore = mockStoreCreator(makeFakeStore(initialState));
 
   return {mockStore, mockAxiosAdapter};
 }
 
-export function withStore(component: JSX.Element, initialState: Partial<State> = {}): ComponentWithMockStore {
+export function wrapWithStore(component: JSX.Element, initialState: Partial<State> = {}): ComponentWithMockStore {
   const {mockStore, mockAxiosAdapter} = makeMockStore(initialState);
 
   return {
-    withStoreComponent: <Provider store={mockStore}>{component}</Provider>,
+    wrappedComponent: <Provider store={mockStore}>{component}</Provider>,
     mockStore,
     mockAxiosAdapter,
   };
